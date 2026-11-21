@@ -263,6 +263,6 @@ select.small { width: auto; min-height: 36px; padding: .2rem .5rem; font-size: 1
 .check-card .fillbtns { width: 100%; }
 
 .toast {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + var(--safe-b)); z-index: 50; max-width: min(92vw, 560px);
+  position: fixed; left: 50%; transform: translateX(-50%); top: calc(64px + var(--safe-t)); z-index: 50; max-width: min(92vw, 560px);
   background: var(--text); color: var(--bg); padding: .75rem 1.1rem; border-radius: 14px; font-size: .92rem; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); animation: fade .2s;
 }
