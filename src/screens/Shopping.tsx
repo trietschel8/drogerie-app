@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type ShopEntry } from '../db';
-import { checkoutShopping, shoppingText, stockWarning, syncShopping } from '../logic';
+import { bringText, checkoutShopping, shoppingText, stockWarning, syncShopping } from '../logic';
 import { Header } from '../components';
 import { useNav, useSettings } from '../hooks';
 
@@ -58,6 +58,20 @@ export function Shopping() {
     nav.toast('Liste kopiert');
   };
 
+  const sendToBring = async () => {
+    const t = await bringText();
+    if (!t) return nav.toast('Die Liste ist leer.');
+    if (navigator.share) {
+      try { await navigator.share({ text: t }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; }
+    }
+    try {
+      await navigator.clipboard.writeText(t);
+      nav.toast('Liste kopiert. In Bring auf „Artikel hinzufügen“ tippen und einfügen.');
+    } catch {
+      nav.toast('Teilen ist hier nicht möglich.');
+    }
+  };
+
   return (
     <div className="screen">
       <Header title="Einkauf" right={<button className="icon-btn" onClick={share} aria-label="Liste teilen">⇪</button>} />
@@ -73,6 +87,9 @@ export function Shopping() {
         </div>
         {warning && <p className="warn">{warning}</p>}
 
+        {entries.some((e) => !e.checked) && (
+          <button className="btn block bring" onClick={sendToBring}>An Bring senden</button>
+        )}
         {entries.length === 0 && <p className="muted center">Nichts zu kaufen. Produkte, die knapp werden, erscheinen hier automatisch.</p>}
 
         {sorted.map(([s, list]) => (

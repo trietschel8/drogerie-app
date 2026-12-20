@@ -306,3 +306,9 @@ export async function shoppingText(): Promise<string> {
   }
   return [...byStore.entries()].map(([s, l]) => `${s}:\n${l.join('\n')}`).join('\n\n');
 }
+
+/** Für Bring: ein Artikel pro Zeile, ohne Überschriften */
+export async function bringText(): Promise<string> {
+  const entries = (await db.shopping.toArray()).filter((e) => !e.checked);
+  return entries.map((e) => (e.qty > 1 ? `${e.text} (${e.qty}x)` : e.text)).join('\n');
+}
