@@ -58,17 +58,20 @@ export function Shopping() {
     nav.toast('Liste kopiert');
   };
 
-  const sendToBring = async () => {
-    const t = await bringText();
-    if (!t) return nav.toast('Die Liste ist leer.');
-    if (navigator.share) {
-      try { await navigator.share({ text: t }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; }
-    }
+  const copyForBring = async () => {
+    if (!entries?.some((e) => !e.checked)) return nav.toast('Die Liste ist leer.');
+    const ok = 'Kopiert. In Bring oben ins Suchfeld tippen, gedrückt halten und „Einsetzen“ wählen.';
     try {
-      await navigator.clipboard.writeText(t);
-      nav.toast('Liste kopiert. In Bring auf „Artikel hinzufügen“ tippen und einfügen.');
+      // Safari erlaubt das Kopieren nur direkt beim Tippen, deshalb ClipboardItem mit Promise
+      if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+        const blob = bringText().then((t) => new Blob([t], { type: 'text/plain' }));
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+      } else {
+        await navigator.clipboard.writeText(await bringText());
+      }
+      nav.toast(ok);
     } catch {
-      nav.toast('Teilen ist hier nicht möglich.');
+      nav.toast('Kopieren hat nicht geklappt. Bitte noch einmal tippen.');
     }
   };
 
@@ -88,7 +91,7 @@ export function Shopping() {
         {warning && <p className="warn">{warning}</p>}
 
         {entries.some((e) => !e.checked) && (
-          <button className="btn block bring" onClick={sendToBring}>An Bring senden</button>
+          <button className="btn block bring" onClick={copyForBring}>Liste für Bring kopieren</button>
         )}
         {entries.length === 0 && <p className="muted center">Nichts zu kaufen. Produkte, die knapp werden, erscheinen hier automatisch.</p>}
 

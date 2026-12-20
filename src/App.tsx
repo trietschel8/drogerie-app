@@ -28,7 +28,7 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(''), 3500);
+    const t = setTimeout(() => setToast(""), Math.max(3500, toast.length * 70));
     return () => clearTimeout(t);
   }, [toast]);
 
