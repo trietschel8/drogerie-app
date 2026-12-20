@@ -77,11 +77,12 @@ export interface Settings {
   lastWeeklyCheck: number | null;
   lastBackup: number | null;
   lastNotified: string | null;
+  migrations?: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   categories: [
-    'Haarpflege', 'Hautpflege', 'Mund/Zahn', 'Dusche/Bad', 'Deo', 'Rasur', 'Make-up',
+    'Haarpflege', 'Hautpflege', 'Mund/Zahn', 'Dusche/Bad', 'Deo', 'Rasur', 'Bartpflege', 'Make-up',
     'Sonnenschutz', 'Hygiene', 'Medizin/Apotheke', 'Haushalt/Reinigung', 'Wäsche', 'Sonstiges',
   ],
   locations: ['Bad', 'Gäste-WC', 'Küche', 'Keller', 'Reisetasche'],
@@ -124,6 +125,19 @@ export const db = new DrogerieDB();
 export async function getSettings(): Promise<Settings> {
   const row = await db.kv.get('settings');
   return { ...DEFAULT_SETTINGS, ...((row?.value as Partial<Settings>) ?? {}) };
+}
+
+/** Neue Standard-Kategorien auch bei bestehenden Installationen ergänzen (einmalig) */
+export async function migrateSettings() {
+  const s = await getSettings();
+  const done = s.migrations ?? [];
+  if (done.includes('bartpflege')) return;
+  const cats = [...s.categories];
+  if (!cats.includes('Bartpflege')) {
+    const i = cats.indexOf('Rasur');
+    cats.splice(i >= 0 ? i + 1 : cats.length, 0, 'Bartpflege');
+  }
+  await saveSettings({ categories: cats, migrations: [...done, 'bartpflege'] });
 }
 
 export async function saveSettings(patch: Partial<Settings>) {

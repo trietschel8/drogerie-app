@@ -19,6 +19,7 @@ const HOSTS = [
 ] as const;
 
 const CATEGORY_HINTS: [RegExp, string][] = [
+  [/beard|bart/i, 'Bartpflege'],
   [/shampoo|conditioner|hair|haar|spülung/i, 'Haarpflege'],
   [/tooth|zahn|mouth|mund|dental/i, 'Mund/Zahn'],
   [/shower|dusch|bath|bad|soap|seife/i, 'Dusche/Bad'],
